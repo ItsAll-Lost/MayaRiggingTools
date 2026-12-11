@@ -1,0 +1,30 @@
+global proc ScriptLocator() {};
+string $installFileInfo = `whatIs ScriptLocator`;
+string $installerPath = `substring $installFileInfo 25 999`;
+
+string $pluginDir = `dirname $installerPath`;
+string $srcDir = $pluginDir + "/src/";
+string $toolsDir = $srcDir + "mayaRiggingTools/tools/";
+string $iconDir = $pluginDir + "/assets/icons";
+
+global proc AddHandRiggerToShelf(string $scriptName, string $label)
+{
+    global string $srcDir;
+    global string $toolsDir;
+    global string $iconDir;
+
+    string $addPathCmd = "import sys\n";
+
+    $addPathCmd += "if \"" + $srcDir + "\" not in sys.path:\n";
+
+    $addPathCmd += "\tsys.path.append(\"" + $srcDir + "\")\n";
+
+    string $command = $addPathCmd + "exec(open(\"" + $toolsDir + $scriptName + ".py" + "\").read())";
+
+    string $currentShelf = `tabLayout -q -selectTab "ShelfLayout"`;
+    setParent $currentShelf;
+
+    shelfButton -c $command -stp "python" -l $label -iol $label;
+}
+
+AddHandRiggerToShelf("handRigger", "Hand Rigger");
